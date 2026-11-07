@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: z-ai-agent
+  ai:
+    dashscope:
+      api-key: 自己的密钥
+      chat:
+        options:
+          model: qwen-plus
+#    ollama:
+#      base-url: http://localhost:11434
+#      chat:
+#        model: gemma4:26b
+server:
+  port: 8123
+  servlet:
+    context-path: /api
+# springdoc-openapi
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 'default'
+      paths-to-match: '/**'
+      packages-to-scan: com.zyl.zaiagent.controller
+
+# knife4j
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+
+
+custom:
+  chat-memory:
+    file:
+      # 相对路径以项目根目录为基准（而非工作目录/构建输出目录），也可配置绝对路径
+      directory: ./data/chat-memory
+  qwen:
+    base-url: https://llm-tz9djzx7su2hzt9o.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions
+    api-key: 自己的密钥
+    model: qwen-max
