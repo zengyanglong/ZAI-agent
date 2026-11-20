@@ -4,11 +4,17 @@ import com.zyl.zaiagent.advisor.AdvisorDeniedException;
 import com.zyl.zaiagent.advisor.RoleAdvisor;
 import com.zyl.zaiagent.advisor.SensitiveWordAdvisor;
 import com.zyl.zaiagent.chatMemory.ChatMemoryStrategy;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.prompt.SystemPromptTemplate;
+import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -28,27 +34,64 @@ public class LoveApp {
             "恋爱状态询问沟通、习惯差异引发的矛盾；已婚状态询问家庭责任与亲属关系处理的问题。" +
             "引导用户详述事情经过、对方反应及自身想法，以便给出专属解决方案。";
 
+    // 从类路径资源加载系统提示模板
+    @Value("classpath:prompts/system-message.st")
+    private Resource systemResource;
+
+    @jakarta.annotation.Resource
+    private VectorStore loveAppVectorStore;
+
     /** 默认记忆类型与默认读取的历史条数 */
     private static final String DEFAULT_MEMORY_TYPE = ChatMemoryStrategy.TYPE_IN_MEMORY;
     private static final int DEFAULT_LAST_N = 100;
 
     /** 记忆类型 -> ChatClient 注册表，每种策略各持有一个客户端 */
     private final Map<String, ChatClient> chatClients = new HashMap<>();
+    // 1. 将 ChatModel 和 strategies 保存为成员变量
+    private final ChatModel deeepseekChatModel;
+    private final List<ChatMemoryStrategy> strategies;
 
-    // 注入所有 ChatMemoryStrategy，为每种记忆后端各构建一个 ChatClient
-    public LoveApp(ChatModel dashscopeChatModel, List<ChatMemoryStrategy> strategies) {
+    // 2. 构造器只负责接收参数并赋值
+    public LoveApp(ChatModel openAiChatModel, List<ChatMemoryStrategy> strategies) {
+        this.deeepseekChatModel = openAiChatModel;
+        this.strategies = strategies;
+    }
+    // 3. 使用 @PostConstruct 在所有依赖注入完成后，再构建 Client
+    @PostConstruct
+    public void init() {
+        //直接使用资源创建模板
+        SystemPromptTemplate systemPromptTemplate = new SystemPromptTemplate(this.systemResource);
+        // 使用字符串创建模板
         for (ChatMemoryStrategy strategy : strategies) {
-            ChatClient client = ChatClient.builder(dashscopeChatModel)
-                    .defaultSystem(SYSTEM_PROMPT)
+            ChatClient client = ChatClient.builder(deeepseekChatModel)
+                    .defaultSystem(systemPromptTemplate.getTemplate())
                     .defaultAdvisors(
                             new MessageChatMemoryAdvisor(strategy.chatMemory()),//会话管理
-                            new RoleAdvisor("ADMIN"),//角色拦截
-                            new SensitiveWordAdvisor()//敏感词拦截
-                            )
+                            new RoleAdvisor("ADMIN","USER"),//角色拦截
+                            new SensitiveWordAdvisor(),//敏感词拦截
+                            new QuestionAnswerAdvisor(loveAppVectorStore)//向量检索RAG
+                    )
                     .build();
             chatClients.put(strategy.type(), client);
         }
     }
+    // 注入所有 ChatMemoryStrategy，为每种记忆后端各构建一个 ChatClient
+//    public LoveApp(ChatModel dashscopeChatModel, List<ChatMemoryStrategy> strategies) {
+//        this.systemPromptTemplate = new SystemPromptTemplate(this.systemResource);
+//
+//        for (ChatMemoryStrategy strategy : strategies) {
+//            ChatClient client = ChatClient.builder(dashscopeChatModel)
+//                    .defaultSystem(systemPromptTemplate.getTemplate())
+////                    .defaultSystem(SYSTEM_PROMPT)
+//                    .defaultAdvisors(
+//                            new MessageChatMemoryAdvisor(strategy.chatMemory()),//会话管理
+//                            new RoleAdvisor("ADMIN","USER"),//角色拦截
+//                            new SensitiveWordAdvisor()//敏感词拦截
+//                            )
+//                    .build();
+//            chatClients.put(strategy.type(), client);
+//        }
+//    }
 
     //聊天（默认内存记忆、默认历史条数）
     public String chat(String message, String chatId) {

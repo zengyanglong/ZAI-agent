@@ -7,7 +7,6 @@ import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -23,10 +22,7 @@ public class CustomQwenChatModel implements ChatModel {
     private final String apiKey;
     private final String model;
 
-    public CustomQwenChatModel(
-            @Value("${custom.qwen.base-url}") String baseUrl,
-            @Value("${custom.qwen.api-key}") String apiKey,
-            @Value("${custom.qwen.model}") String model) {
+    public CustomQwenChatModel(String baseUrl, String apiKey, String model) {
 
         this.apiKey = apiKey;
         this.model = model;

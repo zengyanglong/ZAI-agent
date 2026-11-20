@@ -15,6 +15,9 @@ public interface ChatMemoryStrategy {
     /** 文件记忆 */
     String TYPE_FILE = "file";
 
+    /** mysql记忆 */
+    String TYPE_MYSQL = "mysql";
+
     /**
      * 策略类型标识，作为注册表的 key
      */

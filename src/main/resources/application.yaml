@@ -1,16 +1,41 @@
 spring:
   application:
     name: z-ai-agent
+  profiles:
+    active: local
+  datasource:
+    url: jdbc:mysql://localhost:3306/chatbot?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  mybatis-plus:
+    mapper-locations: classpath:/mapper/*.xml
+    map-underscore-to-camel-case: true
   ai:
-    dashscope:
-      api-key: 自己的密钥
+    # ========== 主要使用：DeepSeek（通过 OpenAI 兼容协议） ==========
+    openai:
+      base-url: https://api.deepseek.com
+      api-key: DeepSeek的apikey
       chat:
         options:
-          model: qwen-plus
+          model: deepseek-flash   # deepseek-chat | deepseek-reasoner | deepseek-flash
+
+    # ========== 阿里云 DashScope（RAG 向量模型 + 学习 demo 保留） ==========
+    dashscope:
+      api-key: 阿里云apikey
+      chat:
+        options:
+          model: qwen-plus        # 文本模型（多模态换 qwen-vl-plus）
+      embedding:
+        options:
+          model: text-embedding-v3   # 向量模型（用于 RAG）
+
+    # ========== 学习 demo 保留，按需启用 ==========
 #    ollama:
 #      base-url: http://localhost:11434
 #      chat:
-#        model: gemma4:26b
+#        options:
+#          model: gemma4:26b
 server:
   port: 8123
   servlet:
@@ -43,5 +68,8 @@ custom:
       directory: ./data/chat-memory
   qwen:
     base-url: https://llm-tz9djzx7su2hzt9o.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions
-    api-key: 自己的密钥
+    api-key: 别人给你的apikey
     model: qwen-max
+  embedding:
+    base-url: https://api.siliconflow.cn
+    api-key: 平台注册的apikey
