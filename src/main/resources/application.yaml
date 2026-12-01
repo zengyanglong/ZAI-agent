@@ -11,6 +11,19 @@ spring:
   mybatis-plus:
     mapper-locations: classpath:/mapper/*.xml
     map-underscore-to-camel-case: true
+  mail:
+    host: smtp.qq.com
+    port: 587              # 推荐用 587（STARTTLS），兼容性更好；465（SSL）也可以
+    username: qq账号
+    password: 自己的qq密码   # 不是QQ密码！
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
   ai:
     # ========== 主要使用：DeepSeek（通过 OpenAI 兼容协议） ==========
     openai:
@@ -59,7 +72,9 @@ knife4j:
   setting:
     language: zh_cn
 
-
+logging:
+  level:
+    org.springframework.ai: DEBUG
 
 custom:
   chat-memory:
@@ -73,3 +88,6 @@ custom:
   embedding:
     base-url: https://api.siliconflow.cn
     api-key: 平台注册的apikey
+
+search-api:
+  api-key: 自己注册的apikey

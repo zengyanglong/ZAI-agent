@@ -32,12 +32,15 @@ class LoveAppDocumentLoader {
             Resource[] resources = resourcePatternResolver.getResources("classpath:document/*.md");
             for (Resource resource : resources) {
                 String fileName = resource.getFilename();
-                MarkdownDocumentReaderConfig config = MarkdownDocumentReaderConfig.builder()
-                        .withHorizontalRuleCreateDocument(true)
-                        .withIncludeCodeBlock(false)
-                        .withIncludeBlockquote(false)
-                        .withAdditionalMetadata("filename", fileName)//元数据
-                        .build();
+                MarkdownDocumentReaderConfig config = null;
+                if (fileName != null) {
+                    config = MarkdownDocumentReaderConfig.builder()
+                            .withHorizontalRuleCreateDocument(true)
+                            .withIncludeCodeBlock(false)
+                            .withIncludeBlockquote(false)
+                            .withAdditionalMetadata("filename", fileName)//元数据
+                            .build();
+                }
                 MarkdownDocumentReader reader = new MarkdownDocumentReader(resource, config);
                 allDocuments.addAll(reader.get());
             }

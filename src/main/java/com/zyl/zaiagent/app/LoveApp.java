@@ -4,6 +4,7 @@ import com.zyl.zaiagent.advisor.AdvisorDeniedException;
 import com.zyl.zaiagent.advisor.RoleAdvisor;
 import com.zyl.zaiagent.advisor.SensitiveWordAdvisor;
 import com.zyl.zaiagent.chatMemory.ChatMemoryStrategy;
+import com.zyl.zaiagent.config.ToolRegistration;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -11,6 +12,7 @@ import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
@@ -40,6 +42,9 @@ public class LoveApp {
 
     @jakarta.annotation.Resource
     private VectorStore loveAppVectorStore;
+
+    @jakarta.annotation.Resource
+    private ToolCallback[] allTools;
 
     /** 默认记忆类型与默认读取的历史条数 */
     private static final String DEFAULT_MEMORY_TYPE = ChatMemoryStrategy.TYPE_IN_MEMORY;
@@ -71,6 +76,7 @@ public class LoveApp {
                             new SensitiveWordAdvisor(),//敏感词拦截
                             new QuestionAnswerAdvisor(loveAppVectorStore)//向量检索RAG
                     )
+                    .defaultTools(allTools)//工具注册
                     .build();
             chatClients.put(strategy.type(), client);
         }
