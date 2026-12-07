@@ -8,9 +8,6 @@ spring:
     username: root
     password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
-  mybatis-plus:
-    mapper-locations: classpath:/mapper/*.xml
-    map-underscore-to-camel-case: true
   mail:
     host: smtp.qq.com
     port: 587              # 推荐用 587（STARTTLS），兼容性更好；465（SSL）也可以
@@ -53,6 +50,11 @@ server:
   port: 8123
   servlet:
     context-path: /api
+# mybatis-plus
+mybatis-plus:
+  mapper-locations: classpath:/mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
 # springdoc-openapi
 springdoc:
   swagger-ui:
