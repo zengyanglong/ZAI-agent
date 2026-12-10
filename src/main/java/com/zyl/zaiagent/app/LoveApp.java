@@ -1,6 +1,7 @@
 package com.zyl.zaiagent.app;
 
 import com.zyl.zaiagent.advisor.AdvisorDeniedException;
+import com.zyl.zaiagent.advisor.MyLoggerAdvisor;
 import com.zyl.zaiagent.advisor.RoleAdvisor;
 import com.zyl.zaiagent.advisor.SensitiveWordAdvisor;
 import com.zyl.zaiagent.chatMemory.ChatMemoryStrategy;
@@ -11,8 +12,10 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
@@ -167,5 +170,32 @@ public class LoveApp {
         }
         return chatClient;
     }
+
+    /**
+     * 聊天+接入第三方地图工具
+     */
+
+
+    @jakarta.annotation.Resource
+    private ToolCallbackProvider toolCallbackProvider;
+
+    public String doChatWithMcp(String message, String memoryType, String chatId) {
+        ChatClient chatClient = resolveClient(memoryType);
+        ChatResponse response = chatClient
+                .prompt()
+                .user(message)
+                .advisors(spec -> spec.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId)
+                        .param(CHAT_MEMORY_RETRIEVE_SIZE_KEY, 10)
+                        .param(RoleAdvisor.ROLE_CONTEXT_KEY, "USER"))
+                // 开启日志，便于观察效果
+                .advisors(new MyLoggerAdvisor())
+                .tools(toolCallbackProvider)
+                .call()
+                .chatResponse();
+        String content = response.getResult().getOutput().getText();
+        log.info("content: {}", content);
+        return content;
+    }
+
 
 }

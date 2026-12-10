@@ -169,4 +169,15 @@ class LoveAppTest {
         Assertions.assertNotNull(answer);
     }
 
+    @Test
+    void doChatWithMcp() {
+        String chatId = UUID.randomUUID().toString();
+//        String answer = loveApp.doChatWithMcp("周末想带女朋友去南昌奥体中心地铁站附近约会，直接推荐几个适合情侣的小众打卡地，去网上搜索", ChatMemoryStrategy.TYPE_MYSQL, chatId);
+//        Assertions.assertNotNull(answer);
+        // 测试图片搜索 MCP
+        String message = "帮我搜索一些哄另一半开心的图片，并且发送给我对象，她的邮箱是@qq.com,我要图片可以直接展示";
+        String answer =  loveApp.doChatWithMcp(message, ChatMemoryStrategy.TYPE_MYSQL, chatId);
+        Assertions.assertNotNull(answer);
+    }
+
 }

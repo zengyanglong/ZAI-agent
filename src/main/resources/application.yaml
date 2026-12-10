@@ -22,6 +22,17 @@ spring:
             enable: true
             required: true
   ai:
+    # ========== 第三方地图服务配置 ==========
+    mcp:
+      client:
+        request-timeout: 60s
+#        stdio:
+#          servers-configuration: classpath:mcp-servers.json
+        sse:
+          connections:
+            server1:
+              url: http://localhost:8127
+
     # ========== 主要使用：DeepSeek（通过 OpenAI 兼容协议） ==========
     openai:
       base-url: https://api.deepseek.com
